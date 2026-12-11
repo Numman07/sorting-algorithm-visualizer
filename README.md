@@ -146,13 +146,15 @@ Both algorithms get the **exact same shuffled array** and run at the same speed.
 
 ## 📸 Screenshots
 
-> ⚠️ Screenshots have not been added yet — they will be real captures from the live site, saved in [`docs/screenshots/`](docs/screenshots/). See the note in that folder for the planned shots.
+Real captures from the live app, saved in [`docs/screenshots/`](docs/screenshots/).
 
-| Screenshot | Status |
-| --- | --- |
-| Bubble Sort mid-run | 📷 To be added — `docs/screenshots/bubble-sort.png` |
-| Quick Sort mid-run | 📷 To be added — `docs/screenshots/quick-sort.png` |
-| Race Mode | 📷 To be added — `docs/screenshots/race-mode.png` |
+### Main view — Bubble Sort
+
+![Sorting Visualizer main view — Bubble Sort with 64 bars, controls and live stats](docs/screenshots/main-view.jpg)
+
+### Race Mode — Bubble vs Quick
+
+![Sorting Visualizer Race Mode — Bubble Sort vs Quick Sort on the same data, with live comparisons and swaps](docs/screenshots/race-mode.jpg)
 
 ## 🧩 Project Structure
 
@@ -174,7 +176,9 @@ sorting-algorithm-visualizer/
 │       ├── quick.js            # Quick Sort (last-element pivot)
 │       └── heap.js             # Heap Sort (max-heap)
 ├── docs/
-│   └── screenshots/            # Screenshots (see README in that folder)
+│   └── screenshots/            # Real screenshots from the live app
+│       ├── main-view.jpg       # Main view — Bubble Sort, 64 bars
+│       └── race-mode.jpg       # Race Mode — Bubble vs Quick
 ├── .gitignore
 ├── LICENSE                     # MIT
 └── README.md
