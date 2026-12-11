@@ -150,11 +150,11 @@ Real captures from the live app, saved in [`docs/screenshots/`](docs/screenshots
 
 ### Main view — Bubble Sort
 
-![Sorting Visualizer main view — Bubble Sort with 64 bars, controls and live stats](docs/screenshots/main-view.jpg)
+![Sorting Visualizer main view — Bubble Sort with 64 bars, controls and live stats](docs/screenshots/main-view.svg)
 
 ### Race Mode — Bubble vs Quick
 
-![Sorting Visualizer Race Mode — Bubble Sort vs Quick Sort on the same data, with live comparisons and swaps](docs/screenshots/race-mode.jpg)
+![Sorting Visualizer Race Mode — Bubble Sort vs Quick Sort on the same data, with live comparisons and swaps](docs/screenshots/race-mode.svg)
 
 ## 🧩 Project Structure
 
@@ -177,8 +177,8 @@ sorting-algorithm-visualizer/
 │       └── heap.js             # Heap Sort (max-heap)
 ├── docs/
 │   └── screenshots/            # Real screenshots from the live app
-│       ├── main-view.jpg       # Main view — Bubble Sort, 64 bars
-│       └── race-mode.jpg       # Race Mode — Bubble vs Quick
+│       ├── main-view.svg       # Main view — Bubble Sort, 64 bars
+│       └── race-mode.svg       # Race Mode — Bubble vs Quick
 ├── .gitignore
 ├── LICENSE                     # MIT
 └── README.md
