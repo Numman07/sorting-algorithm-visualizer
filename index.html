@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="An interactive visualizer for 6 sorting algorithms — Bubble, Selection, Insertion, Merge, Quick & Heap Sort — with live animations, race mode, speed control, and real-time comparisons & swaps.">
+<link rel="icon" href="data:,">
+<title>Sorting Algorithm Visualizer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div>
+    <h1>Sorting, <span>visualised.</span></h1>
+    <p class="sub">Watch how six classic algorithms think — every comparison, swap and pivot, live. Built for learning DSA and for interviews where you need to explain <em>why</em> one sort beats another.</p>
+  </div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap">
+    <span class="pill"><span class="dot"></span> 6 algorithms</span>
+    <span class="pill">Race mode included</span>
+    <span class="pill mono" id="statusPill">READY</span>
+  </div>
+</header>
+
+<section class="controls">
+  <div class="algo-tabs" id="algoTabs"></div>
+  <div class="ctrl-grid">
+    <div>
+      <label>Array pattern</label>
+      <select id="pattern">
+        <option value="random">Random — shuffled</option>
+        <option value="nearly">Nearly sorted — a few swaps</option>
+        <option value="reversed">Reversed — worst case</option>
+        <option value="few">Few unique values</option>
+        <option value="sorted">Already sorted</option>
+      </select>
+    </div>
+    <div>
+      <label>Size — <span class="range-val" id="sizeVal">64</span> bars</label>
+      <input type="range" id="size" min="10" max="140" value="64" step="2">
+    </div>
+    <div>
+      <label>Speed — <span class="range-val" id="speedVal">62</span></label>
+      <input type="range" id="speed" min="1" max="100" value="62">
+    </div>
+    <div class="btns">
+      <button class="btn" id="shuffleBtn">↻ Shuffle</button>
+      <button class="btn primary" id="playBtn">▶ Run sort</button>
+      <button class="btn" id="stepBtn">Step →</button>
+    </div>
+  </div>
+  <div class="toggles">
+    <label><input type="checkbox" id="soundToggle"> Sound — pitch follows bar height</label>
+    <label><input type="checkbox" id="raceToggle"> Race mode — run two algorithms on the same data</label>
+    <label style="margin-left:auto;color:var(--muted)"><span class="kbd">Space</span> play / pause &nbsp; <span class="kbd">R</span> shuffle</label>
+  </div>
+  <div id="raceControls" style="display:none;margin-top:12px;gap:10px;flex-wrap:wrap">
+    <div style="flex:1;min-width:160px"><label>Left racer</label><select id="raceA"></select></div>
+    <div style="flex:1;min-width:160px"><label>Right racer</label><select id="raceB"></select></div>
+    <div style="display:flex;align-items:end"><button class="btn primary" id="raceBtn" style="width:100%">🏁 Start race</button></div>
+  </div>
+</section>
+
+<!-- SINGLE VIZ -->
+<div id="singleView">
+  <section class="viz-card">
+    <div class="viz-head">
+      <b id="vizTitle">Bubble Sort — watch neighbours swap</b>
+      <div class="legend">
+        <span><i style="background:var(--bar)"></i>Bar</span>
+        <span><i style="background:var(--compare)"></i>Comparing</span>
+        <span><i style="background:var(--swap)"></i>Swapping</span>
+        <span><i style="background:var(--pivot)"></i>Pivot / Key</span>
+        <span><i style="background:var(--sorted)"></i>Sorted</span>
+      </div>
+    </div>
+    <div class="bars-wrap"><div class="bars" id="bars"></div>
+      <div class="progress"><i id="progressBar"></i></div>
+      <p style="font-size:12px;color:var(--muted);margin:8px 2px 4px" id="stepDesc">Press Run sort. Yellow = comparing two bars. Red = they swapped. Green sweeps in when the whole array is sorted.</p>
+    </div>
+  </section>
+
+  <div class="stats">
+    <div class="stat"><small>Comparisons</small><strong id="statComp">0</strong><span>pair checks so far</span></div>
+    <div class="stat"><small>Swaps / Writes</small><strong id="statSwap">0</strong><span>moves that cost time</span></div>
+    <div class="stat"><small>Elapsed</small><strong id="statTime">0.0s</strong><span>wall-clock for this run</span></div>
+    <div class="stat"><small>Complexity</small><strong id="statComplex" style="font-size:20px;padding-top:4px">O(n²)</strong><span id="statComplexSub">average case</span></div>
+  </div>
+</div>
+
+<!-- RACE VIEW -->
+<div id="raceView" style="display:none">
+  <div class="race-grid">
+    <div class="race-box"><h3 id="raceTitleA">Bubble Sort</h3><div class="bars small" id="barsA"></div><p class="mono" style="font-size:12px;margin:8px 0 0" id="raceStatA">0 comp · 0 swaps</p></div>
+    <div class="race-box"><h3 id="raceTitleB">Quick Sort</h3><div class="bars small" id="barsB"></div><p class="mono" style="font-size:12px;margin:8px 0 0" id="raceStatB">0 comp · 0 swaps</p></div>
+  </div>
+  <div class="card" style="margin-top:12px"><h2 id="raceWinner">Who wins?</h2><p id="raceWinnerText">Start a race — both algorithms get the exact same shuffled array. Fewer comparisons usually wins, but watch swaps too: Merge Sort writes a lot, Quick Sort swaps in place.</p></div>
+</div>
+
+<div class="grid2">
+  <div class="card">
+    <h2>Pseudocode — live line</h2>
+    <div class="code" id="codeBox"></div>
+    <div class="insight">
+      <div><b>💡 Interview tip</b><p id="tipText">Bubble Sort is easy to explain but slow. Mention you’d never use it on large data — that honesty scores points.</p></div>
+      <div><b>When it shines</b><p id="shineText">Tiny or nearly-sorted lists, and teaching. That’s about it.</p></div>
+    </div>
+  </div>
+  <div class="card">
+    <h2 id="aboutTitle">About Bubble Sort</h2>
+    <p id="aboutText"></p>
+    <table>
+      <tr><th></th><th>Time</th><th>Notes</th></tr>
+      <tr><td><b>Best</b></td><td class="mono" id="cBest">O(n)</td><td id="cBestN">Already sorted</td></tr>
+      <tr><td><b>Average</b></td><td class="mono" id="cAvg">O(n²)</td><td id="cAvgN">Random data</td></tr>
+      <tr><td><b>Worst</b></td><td class="mono" id="cWorst">O(n²)</td><td id="cWorstN">Reversed</td></tr>
+      <tr><td><b>Space</b></td><td class="mono" id="cSpace">O(1)</td><td id="cSpaceN">In-place, stable</td></tr>
+    </table>
+    <h2 style="margin-top:18px">Try this experiment</h2>
+    <p id="experimentText">Set pattern to <b>Reversed</b> with 100 bars, run Bubble vs Quick in Race mode. Count how the gap explodes — that’s O(n²) vs O(n log n) you can actually <em>feel</em>.</p>
+  </div>
+</div>
+
+<div class="card" style="margin-top:14px">
+  <h2>All algorithms at a glance</h2>
+  <div class="glance-wrap">
+  <table class="glance-table">
+    <tr><th>Algorithm</th><th>Best</th><th>Average</th><th>Worst</th><th>Space</th><th>Stable?</th><th>Best for</th></tr>
+    <tr><td><b>Bubble</b></td><td class="mono">O(n)</td><td class="mono">O(n²)</td><td class="mono">O(n²)</td><td class="mono">O(1)</td><td>Yes</td><td>Teaching</td></tr>
+    <tr><td><b>Selection</b></td><td class="mono">O(n²)</td><td class="mono">O(n²)</td><td class="mono">O(n²)</td><td class="mono">O(1)</td><td>No</td><td>Few swaps needed</td></tr>
+    <tr><td><b>Insertion</b></td><td class="mono">O(n)</td><td class="mono">O(n²)</td><td class="mono">O(n²)</td><td class="mono">O(1)</td><td>Yes</td><td>Small / nearly sorted</td></tr>
+    <tr><td><b>Merge</b></td><td class="mono">O(n log n)</td><td class="mono">O(n log n)</td><td class="mono">O(n log n)</td><td class="mono">O(n)</td><td>Yes</td><td>Guaranteed speed, linked lists</td></tr>
+    <tr><td><b>Quick</b></td><td class="mono">O(n log n)</td><td class="mono">O(n log n)</td><td class="mono">O(n²)</td><td class="mono">O(log n)</td><td>No</td><td>General purpose, fastest in practice</td></tr>
+    <tr><td><b>Heap</b></td><td class="mono">O(n log n)</td><td class="mono">O(n log n)</td><td class="mono">O(n log n)</td><td class="mono">O(1)</td><td>No</td><td>Priority queues, guaranteed O(n log n)</td></tr>
+  </table>
+  </div>
+</div>
+
+<footer>Built with vanilla JavaScript generators — each algorithm yields one step at a time, so pause &amp; step show the real logic, not a pre-recorded animation. Sound uses the Web Audio API; pitch rises with bar height.</footer>
+</div>
+
+<script src="js/pseudocode.js"></script>
+<script src="js/algorithms/bubble.js"></script>
+<script src="js/algorithms/selection.js"></script>
+<script src="js/algorithms/insertion.js"></script>
+<script src="js/algorithms/merge.js"></script>
+<script src="js/algorithms/quick.js"></script>
+<script src="js/algorithms/heap.js"></script>
+<script src="js/sound.js"></script>
+<script src="js/race.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
